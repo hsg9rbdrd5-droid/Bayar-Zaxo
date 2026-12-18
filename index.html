@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر ندى</title>
+<meta name="claude:search" content="A small Arabic (Iraqi dialect) puzzle styled as a black sketchbook with chalk line drawings. Five steps open one after another: a question about a name, a riddle about drawing, an eight digit date code, and two open questions where the player writes a wish and something she wants. A final hug button reveals a drawing of two people hugging, a kind prayer note and a song link. Also called a surprise page or digital greeting.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+  /* Layout: one centered sketchbook page at a time, chalk drawings that draw themselves on black paper; the final note is a light paper card for clear reading. */
+  :root {
+    --paper: #14141a;
+    --paper-2: #1c1c24;
+    --chalk: #ece8e1;
+    --muted: #a19da9;
+    --rose: #ff7a9c;
+    --line: rgba(236, 232, 225, 0.16);
+    --note: #f1ece2;
+    --ink: #1f1d26;
+    --font-display: "Aref Ruqaa", "Noto Naskh Arabic", serif;
+    --font-body: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    color: var(--chalk);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.7;
+    direction: rtl;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 40px;
+    min-height: 100vh;
+  }
+
+  .book {
+    max-width: 480px;
+    margin: 0 auto;
+    min-width: 0;
+  }
+
+  .page[hidden] { display: none !important; }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 22px 28px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--paper-2), var(--paper));
+    position: relative;
+    min-width: 0;
+  }
+
+  .page::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .tag {
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h1 { font-size: 2.3rem; }
+  h2 { font-size: 1.9rem; }
+
+  p { margin: 0; text-wrap: pretty; }
+
+  .doodle {
+    width: 96px;
+    height: 96px;
+    align-self: center;
+  }
+
+  .doodle path, .doodle rect, .doodle circle,
+  .hug path, .hug circle {
+    fill: none;
+    stroke: var(--rose);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.7s ease forwards;
+  }
+
+  .doodle .l2 { animation-delay: 0.5s; }
+  .doodle .l3 { animation-delay: 0.9s; }
+
+  .hug {
+    width: min(260px, 80%);
+    height: auto;
+    align-self: center;
+  }
+
+  .hug path, .hug circle {
+    stroke: var(--chalk);
+    stroke-width: 2.4;
+    animation-duration: 2s;
+  }
+
+  .hug .arm {
+    stroke: var(--rose);
+    animation-delay: 1.2s;
+  }
+
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  label.q {
+    font-size: 1.12rem;
+    font-weight: 500;
+  }
+
+  .small {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  input[type="text"], input[type="tel"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1.1rem;
+    color: var(--chalk);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--line);
+    border-radius: 0;
+    padding: 10px 2px;
+    outline: none;
+    text-align: right;
+  }
+
+  textarea {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    min-height: 6.2rem;
+    resize: vertical;
+  }
+
+  input[type="tel"] {
+    direction: ltr;
+    text-align: center;
+    letter-spacing: 0.3em;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.4rem;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--muted); letter-spacing: 0; }
+
+  input:focus-visible { border-bottom-color: var(--rose); }
+  textarea:focus-visible { border-color: var(--rose); }
+
+  button, .btn {
+    font: inherit;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--rose);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 26px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    align-self: flex-start;
+  }
+
+  button.big {
+    align-self: center;
+    font-size: 1.6rem;
+    padding: 18px 64px;
+    margin-block: 10px;
+  }
+
+  button:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--chalk);
+    outline-offset: 3px;
+  }
+
+  button:active, .btn:active { transform: translateY(1px); }
+
+  .msg {
+    min-height: 1.7em;
+    font-size: 0.98rem;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .msg.ok { color: var(--rose); }
+
+  .hint {
+    font-size: 0.92rem;
+    color: var(--muted);
+    border-right: 2px solid var(--rose);
+    padding-right: 10px;
+    margin: 0;
+  }
+
+  .progress {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .progress i {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .progress i.on { background: var(--rose); }
+
+  .shake { animation: shake 0.4s; }
+
+  @keyframes shake {
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+
+  /* final note: light paper card, dark ink, plain readable face */
+  .note {
+    position: relative;
+    background: var(--note);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 24px 22px 24px 20px;
+    padding-right: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .note::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 22px;
+    width: 1px;
+    background: rgba(255, 90, 130, 0.55);
+  }
+
+  .note p {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 1.22rem;
+    line-height: 1.95;
+    animation: rise 0.8s ease both;
+    animation-delay: calc(var(--i) * 0.45s + 0.8s);
+  }
+
+  .note .sign {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.7rem;
+    color: #c2184b;
+    line-height: 1.4;
+  }
+
+  .song {
+    animation: rise 0.8s ease both;
+    animation-delay: 4.2s;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .floaters {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .floaters svg {
+    position: absolute;
+    bottom: -40px;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--rose);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    opacity: 0;
+    animation: floatup 9s ease-in infinite;
+  }
+
+  @keyframes floatup {
+    0% { transform: translateY(0) rotate(0) scale(0.8); opacity: 0; }
+    15% { opacity: 0.7; }
+    100% { transform: translateY(-105vh) rotate(90deg) scale(1.3); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doodle path, .doodle rect, .doodle circle,
+    .hug path, .hug circle { animation: none; stroke-dashoffset: 0; }
+    .note p, .song { animation: none; }
+    .shake { animation: none; }
+    .floaters { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 2rem; }
+    .page { padding: 22px 16px 24px; }
+    .note { padding-right: 34px; padding-left: 14px; }
+    .note::before { right: 18px; }
+  }
+</style>
+
+<div class="book" lang="ar" dir="rtl">
+
+  <!-- intro -->
+  <section class="page" id="p-intro">
+    <p class="tag">دفتر صغير مخبّى</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <path pathLength="1" d="M50 30 C 38 22, 22 22, 12 26 V76 C 22 72, 38 72, 50 80 C 62 72, 78 72, 88 76 V26 C 78 22, 62 22, 50 30 Z"/>
+      <path class="l2" pathLength="1" d="M50 30 V80"/>
+    </svg>
+    <h1>ندى</h1>
+    <p>سوّيت لج شي صغير. ورقة من دفتر مخبّى، بيها أقفال. افتحيهن وحدة وحدة، وبالآخر شي ينتظرج.</p>
+    <button type="button" id="start">افتحي الدفتر</button>
+  </section>
+
+  <!-- lock 1 -->
+  <section class="page" id="p-1" hidden>
+    <div class="progress" aria-label="الخطوة الأولى من خمسة"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <p class="tag">القفل الأول</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <path pathLength="1" d="M10 62 C 20 18, 42 18, 40 50 S 22 84, 42 72 S 72 30, 90 56"/>
+      <path class="l2" pathLength="1" d="M14 82 H 86"/>
+    </svg>
+    <form class="field" data-step="1" novalidate>
+      <label class="q" for="a1">شنو أكثر شي تحبينه بيّ؟</label>
+      <input type="text" id="a1" autocomplete="off" placeholder="اكتبي جوابج هنا">
+      <p class="msg" aria-live="polite"></p>
+      <p class="hint" hidden>هو أول شي تنادين بيه، وتحبينه من قلبج.</p>
+      <button type="submit">افتحي</button>
+    </form>
+  </section>
+
+  <!-- lock 2 -->
+  <section class="page" id="p-2" hidden>
+    <div class="progress" aria-label="الخطوة الثانية من خمسة"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    <p class="tag">القفل الثاني</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <path pathLength="1" d="M20 82 L28 56 L70 14 L86 30 L44 72 Z"/>
+      <path class="l2" pathLength="1" d="M20 82 L28 56 L44 72 Z"/>
+      <path class="l3" pathLength="1" d="M62 22 L78 38"/>
+    </svg>
+    <form class="field" data-step="2" novalidate>
+      <label class="q" for="a2">شنو الهواية اللي تخلّي إيدج تنسى الوقت، وتحوّل الورقة الفارغة لعالم كامل؟</label>
+      <input type="text" id="a2" autocomplete="off" placeholder="اكتبي جوابج هنا">
+      <p class="msg" aria-live="polite"></p>
+      <p class="hint" hidden>تمسكين بيها قلم، وتطلع من إيدج ألوان.</p>
+      <button type="submit">افتحي</button>
+    </form>
+  </section>
+
+  <!-- lock 3 -->
+  <section class="page" id="p-3" hidden>
+    <div class="progress" aria-label="الخطوة الثالثة من خمسة"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <p class="tag">القفل الثالث</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <rect pathLength="1" x="28" y="46" width="44" height="36" rx="6"/>
+      <path class="l2" pathLength="1" d="M37 46 V34 a13 13 0 0 1 26 0 V46"/>
+      <path class="l3" pathLength="1" d="M50 60 V70"/>
+    </svg>
+    <form class="field" data-step="3" novalidate>
+      <label class="q" for="a3">رمز من ٨ أرقام: تاريخ ميلادي. اليوم، بعده الشهر، بعده السنة.</label>
+      <input type="tel" id="a3" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••••">
+      <p class="msg" aria-live="polite"></p>
+      <p class="hint" hidden>أربع أرقام للسنة، ورقمين للشهر، ورقمين لليوم. بس رتّبيهم صح.</p>
+      <button type="submit">افتحي</button>
+    </form>
+  </section>
+
+  <!-- lock 4: wish -->
+  <section class="page" id="p-4" hidden>
+    <div class="progress" aria-label="الخطوة الرابعة من خمسة"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="tag">القفل الرابع</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <path pathLength="1" d="M50 14 L60 40 L88 42 L66 60 L74 86 L50 71 L26 86 L34 60 L12 42 L40 40 Z"/>
+    </svg>
+    <form class="field" data-step="4" novalidate>
+      <label class="q" for="a4">شنو أمنيتج؟ اكتبيها.</label>
+      <textarea id="a4" placeholder="أمنيتي هي..."></textarea>
+      <p class="small">اللي تكتبينه يظل بهذي الصفحة وما يوصل لأحد.</p>
+      <p class="msg" aria-live="polite"></p>
+      <button type="submit">كمّلي</button>
+    </form>
+  </section>
+
+  <!-- lock 5: what she wants -->
+  <section class="page" id="p-5" hidden>
+    <div class="progress" aria-label="الخطوة الخامسة من خمسة"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="tag">القفل الأخير</p>
+    <svg class="doodle" viewBox="0 0 100 100" aria-hidden="true">
+      <path pathLength="1" d="M16 24 H84 V66 H46 L30 82 V66 H16 Z"/>
+      <path class="l2" pathLength="1" d="M30 40 H70 M30 52 H58"/>
+    </svg>
+    <form class="field" data-step="5" novalidate>
+      <label class="q" for="a5">شنو الشي اللي تريدينه؟ تحچين لي بيه أو ما تحچين، هذا قرارج. المهم اكتبيه.</label>
+      <textarea id="a5" placeholder="اكتبي هنا..."></textarea>
+      <p class="small">اللي تكتبينه يظل بهذي الصفحة وما يوصل لأحد.</p>
+      <p class="msg" aria-live="polite"></p>
+      <button type="submit">كمّلي</button>
+    </form>
+  </section>
+
+  <!-- hug button -->
+  <section class="page" id="p-hug" hidden>
+    <div class="progress" aria-label="انتهت الأقفال"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="tag">انفتحت كل الأقفال</p>
+    <h2>باقي شي واحد</h2>
+    <p>هاي آخر خطوة. اضغطي الزر.</p>
+    <button type="button" class="big" id="hug">حضن</button>
+  </section>
+
+  <!-- final -->
+  <section class="page" id="p-end" hidden>
+    <p class="tag">إلج، من بيار</p>
+    <svg class="hug" viewBox="0 0 200 150" aria-hidden="true">
+      <circle pathLength="1" cx="84" cy="40" r="15"/>
+      <circle pathLength="1" cx="116" cy="40" r="15"/>
+      <path pathLength="1" d="M72 62 C 58 70, 54 100, 56 140"/>
+      <path pathLength="1" d="M72 62 C 78 56, 90 56, 96 60"/>
+      <path pathLength="1" d="M128 62 C 142 70, 146 100, 144 140"/>
+      <path pathLength="1" d="M128 62 C 122 56, 110 56, 104 60"/>
+      <path pathLength="1" d="M100 62 V140"/>
+      <path class="arm" pathLength="1" d="M92 70 C 112 74, 132 84, 140 108"/>
+      <path class="arm" pathLength="1" d="M108 70 C 88 74, 68 84, 60 108"/>
+    </svg>
+    <h2>ندى</h2>
+    <div class="note">
+      <p style="--i:0">الله يحفظج ويحقق كل اللي بالج.</p>
+      <p style="--i:1">ويبعد عنج الشر وكل شي يوجعج.</p>
+      <p style="--i:2">الله يطوّل بعمرج، وإن شاء الله توصلين لكل شي تريدينه.</p>
+      <p style="--i:3">وأتمنى يجي يوم أشوفج بي، ونلتقي سوا.</p>
+      <p style="--i:4">وإذا بيوم كنت سبب بزعلج أو قهرتج، سامحيني من كل قلبي.</p>
+      <p class="sign" style="--i:5">بيار</p>
+    </div>
+    <a class="btn song" id="song" href="#" target="_blank" rel="noopener" hidden>هاي أغنية إلج</a>
+  </section>
+</div>
+
+<div class="floaters" id="floaters" aria-hidden="true" hidden></div>
+
+<script>
+  var SONG_URL = "https://youtu.be/gSARcXlVI2M?si=Bas6eYDMKltTCk52";
+
+  function norm(s) {
+    s = String(s || "");
+    var ar = "٠١٢٣٤٥٦٧٨٩", fa = "۰۱۲۳۴۵۶۷۸۹";
+    s = s.replace(/[٠-٩]/g, function (d) { return ar.indexOf(d); })
+         .replace(/[۰-۹]/g, function (d) { return fa.indexOf(d); });
+    s = s.replace(/[\u064B-\u065F\u0640]/g, "")
+         .replace(/[أإآ]/g, "ا")
+         .replace(/ة/g, "ه")
+         .replace(/ى/g, "ي")
+         .toLowerCase()
+         .trim();
+    return s;
+  }
+
+  var checks = {
+    1: function (v) { return /بيار|بيير|بير|اسم|pierre|pier|pear/.test(v); },
+    2: function (v) { return /رسم|ارسم|draw|sketch/.test(v); },
+    3: function (v) {
+      var d = v.replace(/\D/g, "");
+      return ["03042002", "04032002", "342002", "432002"].indexOf(d) !== -1;
+    },
+    4: function (v) { return v.length >= 1; },
+    5: function (v) { return v.length >= 1; }
+  };
+
+  var okLines = {
+    1: "صح. انفتح القفل الأول.",
+    2: "صح عليج. كمّلي.",
+    3: "انفتح.",
+    4: "الله يحققها لج.",
+    5: "الله ييسّرها."
+  };
+  var badLines = ["مو هيج، فكّري شوية.", "قريبة. جرّبي مرة ثانية.", "ما انفتح. بعدج تقدرين."];
+
+  function show(id) {
+    var pages = document.querySelectorAll(".page");
+    for (var i = 0; i < pages.length; i++) pages[i].hidden = pages[i].id !== id;
+    window.scrollTo(0, 0);
+  }
+
+  function startFinal() {
+    show("p-end");
+    var btn = document.getElementById("song");
+    if (SONG_URL) { btn.href = SONG_URL; btn.hidden = false; }
+    var f = document.getElementById("floaters");
+    if (!f.children.length) {
+      var star = '<svg viewBox="0 0 100 100"><path d="M50 14 L60 40 L88 42 L66 60 L74 86 L50 71 L26 86 L34 60 L12 42 L40 40 Z"/></svg>';
+      for (var i = 0; i < 7; i++) {
+        var w = document.createElement("div");
+        w.innerHTML = star;
+        var s = w.firstChild;
+        s.style.left = (8 + i * 13) + "%";
+        s.style.animationDelay = (i * 1.3) + "s";
+        s.style.animationDuration = (8 + (i % 3) * 2) + "s";
+        f.appendChild(s);
+      }
+    }
+    f.hidden = false;
+  }
+
+  document.getElementById("start").addEventListener("click", function () { show("p-1"); });
+  document.getElementById("hug").addEventListener("click", startFinal);
+
+  var fails = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+  var forms = document.querySelectorAll("form[data-step]");
+  for (var k = 0; k < forms.length; k++) {
+    forms[k].addEventListener("submit", function (e) {
+      e.preventDefault();
+      var form = e.currentTarget;
+      var step = Number(form.getAttribute("data-step"));
+      var input = form.querySelector("input, textarea");
+      var msg = form.querySelector(".msg");
+      var hint = form.querySelector(".hint");
+      var v = norm(input.value);
+      if (checks[step](v)) {
+        msg.textContent = okLines[step];
+        msg.className = "msg ok";
+        setTimeout(function () { step < 5 ? show("p-" + (step + 1)) : show("p-hug"); }, 1000);
+      } else {
+        fails[step]++;
+        msg.textContent = v ? badLines[Math.min(fails[step] - 1, badLines.length - 1)] : "اكتبي شي أول.";
+        msg.className = "msg";
+        input.classList.remove("shake");
+        void input.offsetWidth;
+        input.classList.add("shake");
+        if (hint && fails[step] >= 2) hint.hidden = false;
+      }
+    });
+  }
+</script>
+
+</html>
